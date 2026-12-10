@@ -1,0 +1,4 @@
+shots/
+check*.py
+*.pyc
+__pycache__/
