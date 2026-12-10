@@ -410,9 +410,18 @@ function renderForm(){
   nt.querySelector('#noteP').oninput = e => { p.catatan = e.target.value; save(); };
 
   const nav = el('div', 'card2');
-  nav.innerHTML = `<button class="btn gh sm" id="baseBtn">Isi cepat semua indikator yang masih kosong</button>
+  nav.innerHTML = `<button class="btn gh sm" id="copyPrev">Salin skor dari peserta sebelumnya</button>
+                   <button class="btn gh sm" id="baseBtn">Isi cepat semua indikator yang masih kosong</button>
                    <div class="hint" style="margin:0">Skor 86–100 Sangat Baik · 71–85 Baik · 51–70 Cukup · 0–50 Kurang</div>`;
   f.appendChild(nav);
+  nav.querySelector('#copyPrev').onclick = () => {
+    if(S.cur === 0){ toast('Ini peserta pertama'); return; }
+    const prev = S.peserta[S.cur - 1];
+    if(terisi(prev) === 0){ toast('Peserta sebelumnya belum dinilai'); return; }
+    if(terisi(p) > 0 && !confirm('Skor peserta ini akan ditimpa dengan skor ' + prev.kode + '. Lanjut?')) return;
+    p.skor = Object.assign({}, prev.skor);
+    save(); renderAll(); toast('Disalin dari ' + prev.kode);
+  };
   nav.querySelector('#baseBtn').onclick = () => {
     const empty = RUBRIK.filter(r => p.skor[r.id] === undefined || p.skor[r.id] === null || p.skor[r.id] === '');
     if(!empty.length){ toast('Semua indikator sudah terisi'); return; }
@@ -534,14 +543,14 @@ function renderRekap(){
     merged.forEach(m => {
       mh += `<tr class="${(m.rank !== null && m.rank <= 3) ? 'rank3' : ''}">
         <td class="nm">${m.rank === null ? '' : m.rank + '. '}${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
-        <td>${fmt(m.a)}${m.doneA < RUBRIK.length ? '<div class="lead">'+m.doneA+'/20</div>' : ''}</td>
-        <td>${fmt(m.b)}${m.doneB < RUBRIK.length ? '<div class="lead">'+m.doneB+'/20</div>' : ''}</td>
+        <td>${m.doneA ? fmt(m.a) : '–'}${m.doneA < RUBRIK.length ? '<div class="lead">'+m.doneA+'/20</div>' : ''}</td>
+        <td>${m.doneB ? fmt(m.b) : '–'}${m.doneB < RUBRIK.length ? '<div class="lead">'+m.doneB+'/20</div>' : ''}</td>
         <td><b>${m.avg === null ? '–' : fmt(m.avg)}</b></td>
         <td style="color:${m.lengkap && m.selisih >= 10 ? '#b91c1c' : '#6b7280'}">${m.lengkap ? fmt(m.selisih,1) : '–'}</td></tr>`;
     });
     const kurang = merged.filter(m => m.avg === null).length;
-    if(kurang) mh += `</tbody></table><div class="flag" style="margin-top:10px">${kurang} peserta belum lengkap dinilai di salah satu juri — rata-rata belum dihitung.</div>`;
-    else mh += `</tbody></table>`;
+    mh += `</tbody></table><div class="hint" style="margin:8px 0 0">Δ = selisih nilai Anda vs juri lain (merah bila ≥10).</div>`;
+    if(kurang) mh += `<div class="flag" style="margin-top:10px">${kurang} peserta belum lengkap dinilai di salah satu juri — rata-rata belum dihitung.</div>`;
     mh += `<button class="btn gh sm" id="mergeCsv" style="margin-top:10px">Salin rekap gabungan (tempel Excel)</button>
            <button class="btn dg sm" id="clrOther">Hapus data juri kedua</button>`;
     box.innerHTML = mh;
