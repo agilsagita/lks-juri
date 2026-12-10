@@ -87,7 +87,11 @@
   .score::-webkit-outer-spin-button,.score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .score.set{border-color:var(--brand);background:#f4f9fc}
   .wval{margin-left:auto;font-size:13px;color:#4b5563;font-weight:600;font-variant-numeric:tabular-nums}
-  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+  .acts{display:flex;align-items:flex-start;gap:8px;margin-top:2px}
+  .acts details{flex:1}
+  .clrbtn{flex:0 0 auto;font-size:12px;color:#9ca3af;font-weight:600;padding:9px 2px;min-height:40px}
+  .clrbtn:active{color:var(--bad)}
   .chip{min-height:42px;border-radius:10px;border:1px solid var(--line);
         background:#fafbfd;font-size:14.5px;font-weight:700;color:#374151;
         display:flex;align-items:center;justify-content:center}
@@ -372,9 +376,11 @@ function renderForm(){
         </div>
         <div class="chips">
           ${[70,75,80,85,90,95,100].map(v=>`<button class="chip${String(val)===String(v)?' on':''}" data-v="${v}">${v}</button>`).join('')}
-          <button class="chip clr" data-clear="1">hapus</button>
         </div>
-        <details><summary class="more">kriteria penilaian</summary><div class="detail" style="display:block">${esc(r.ind)}</div></details>`;
+        <div class="acts">
+          <details><summary class="more">kriteria penilaian</summary><div class="detail" style="display:block">${esc(r.ind)}</div></details>
+          <button class="clrbtn" data-clear="1">kosongkan</button>
+        </div>`;
       f.appendChild(card);
 
       const inp = card.querySelector('.score');
@@ -397,7 +403,7 @@ function renderForm(){
         set((cur === null ? 80 : cur + Number(b.dataset.d)));
       });
       card.querySelectorAll('.chip[data-v]').forEach(b => b.onclick = () => set(Number(b.dataset.v)));
-      card.querySelector('.chip[data-clear]').onclick = () => set('');
+      card.querySelector('.clrbtn').onclick = () => set('');
       paint();
     });
   });
