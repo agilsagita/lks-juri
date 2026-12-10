@@ -527,16 +527,34 @@ function renderRekap(){
   if(S.other){
     const box = c3.querySelector('#otherBox');
     const merged = mergeTwo();
+    const bedaSkala = merged.some(m => !m.samaSkala);
     let mh = `<div class="flag ok-flag"><b>Juri kedua: ${esc(S.other.juri || 'Juri 2')}</b> · ${merged.length} peserta</div>
-    <table class="rk"><thead><tr><th style="text-align:left">Peserta</th><th>Juri 1</th><th>${esc((S.other.juri||'Juri 2').slice(0,9))}</th><th>Rata²</th><th>Δ</th></tr></thead><tbody>`;
+    ${bedaSkala ? '<div class="flag">Skala kedua juri berbeda — nilai sudah disamakan otomatis, tapi sebaiknya pakai skala yang sama.</div>' : ''}
+    <table class="rk"><thead><tr><th style="text-align:left">Peserta</th><th>Anda</th><th>Juri lain</th><th>Rata²</th><th>Δ</th></tr></thead><tbody>`;
     merged.forEach(m => {
-      mh += `<tr><td class="nm">${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
-        <td>${fmt(m.a)}</td><td>${fmt(m.b)}</td><td><b>${fmt(m.avg)}</b></td>
-        <td style="color:${Math.abs(m.a-m.b)>=10?'#b91c1c':'#6b7280'}">${fmt(m.a-m.b,1)}</td></tr>`;
+      mh += `<tr class="${(m.rank !== null && m.rank <= 3) ? 'rank3' : ''}">
+        <td class="nm">${m.rank === null ? '–' : m.rank}. ${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
+        <td>${fmt(m.a)}${m.doneA < RUBRIK.length ? '<div class="lead">'+m.doneA+'/20</div>' : ''}</td>
+        <td>${fmt(m.b)}${m.doneB < RUBRIK.length ? '<div class="lead">'+m.doneB+'/20</div>' : ''}</td>
+        <td><b>${m.avg === null ? '–' : fmt(m.avg)}</b></td>
+        <td style="color:${m.selisih >= 10 ? '#b91c1c' : '#6b7280'}">${fmt(m.selisih,1)}</td></tr>`;
     });
-    mh += `</tbody></table><button class="btn dg sm" id="clrOther" style="margin-top:10px">Hapus data juri kedua</button>`;
+    const kurang = merged.filter(m => m.avg === null).length;
+    if(kurang) mh += `</tbody></table><div class="flag" style="margin-top:10px">${kurang} peserta belum lengkap dinilai di salah satu juri — rata-rata belum dihitung.</div>`;
+    else mh += `</tbody></table>`;
+    mh += `<button class="btn gh sm" id="mergeCsv" style="margin-top:10px">Salin rekap gabungan (tempel Excel)</button>
+           <button class="btn dg sm" id="clrOther">Hapus data juri kedua</button>`;
     box.innerHTML = mh;
-    box.querySelector('#clrOther').onclick = () => { S.other = null; save(); renderRekap(); };
+    box.querySelector('#clrOther').onclick = () => {
+      if(!confirm('Hapus data juri kedua dari HP ini?')) return;
+      S.other = null; save(); renderRekap();
+    };
+    box.querySelector('#mergeCsv').onclick = () => {
+      const t = ['Peringkat','Kode','Nama','Juri ini','Juri lain','Rata-rata','Selisih'].join('\t') + '\n' +
+        merged.map(m => [m.rank === null ? '' : m.rank, m.kode, m.nama, fmt(m.a), fmt(m.b),
+                         m.avg === null ? '' : fmt(m.avg), fmt(m.selisih,1)].join('\t')).join('\n');
+      copy(t, 'Rekap gabungan disalin');
+    };
   }
 
   /* ekspor */
@@ -563,14 +581,33 @@ function loadOther(obj){
   toast('Data juri kedua dimuat: ' + (obj.juri || 'tanpa nama'));
 }
 
+// gabung 2 juri: rata-rata hanya bila KEDUA juri sudah menilai peserta itu
 function mergeTwo(){
   const o = S.other; if(!o) return [];
-  return S.peserta.map((p, i) => {
-    const q = o.peserta[i] || {skor:{}, nama:p.nama, kode:p.kode};
+  const skalaOther = o.skala === 'norm' ? 'norm' : 'raw';
+  const rows = S.peserta.map((p, i) => {
+    const q = o.peserta[i] || {skor:{}};
+    const qq = {skor: q.skor || {}};
     const a = totalPeserta(p, S.skala);
-    const b = totalPeserta({skor:q.skor||{}}, S.skala);
-    return {kode: p.kode, nama: p.nama, a, b, avg: (a+b)/2};
-  }).sort((x,y)=> y.avg - x.avg);
+    const b = totalPeserta(qq, skalaOther);
+    const doneA = terisi(p), doneB = terisi(qq);
+    const lengkap = doneA === RUBRIK.length && doneB === RUBRIK.length;
+    return {
+      kode: p.kode, nama: p.nama, a, b,
+      doneA, doneB, lengkap,
+      avg: lengkap ? (a + b) / 2 : null,
+      selisih: Math.abs(a - b),
+      samaSkala: skalaOther === S.skala
+    };
+  });
+  rows.sort((x,y) => (y.avg === null ? -1 : y.avg) - (x.avg === null ? -1 : x.avg));
+  let rk = 0, prev = null;
+  rows.forEach((r, idx) => {
+    if(r.avg === null){ r.rank = null; return; }
+    rk = (prev !== null && Math.abs(r.avg - prev) < 0.005) ? rk : idx + 1;
+    r.rank = rk; prev = r.avg;
+  });
+  return rows;
 }
 
 /* ============================ EKSPOR ============================ */
