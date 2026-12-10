@@ -140,6 +140,20 @@
          background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;z-index:60;opacity:0;
          transition:opacity .18s;pointer-events:none;max-width:88vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .toast.on{opacity:.95}
+
+  /* ---------- cetak / PDF ---------- */
+  @media print{
+    body{background:#fff;padding:0}
+    .top,.bottom,.stripwrap,.toast,#view-nilai,#view-atur,.no-print{display:none!important}
+    #view-rekap{display:block!important}
+    main{max-width:none;padding:0}
+    .card2{border:0;padding:0 0 10px;break-inside:avoid}
+    .flag{border:1px solid #ccc}
+    table.rk th,table.rk td{border-bottom:1px solid #ddd;padding:5px 4px;font-size:11px}
+    table.rk tr.top td{background:#f2f2f2}
+    .h1{font-size:13px}
+    .btn{display:none}
+  }
 </style>
 </head>
 <body>
@@ -522,6 +536,7 @@ function renderRekap(){
 
   /* ekspor */
   const c4 = el('div','card2');
+  c4.className = 'card2 no-print';
   c4.innerHTML = `<div class="h1">Ekspor & cadangan</div>
     <button class="btn pri sm" id="csvBtn">Salin matriks skor → tempel di Excel</button>
     <button class="btn gh sm" id="csvDl">Unduh matriks .csv (Excel)</button>
