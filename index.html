@@ -533,11 +533,11 @@ function renderRekap(){
     <table class="rk"><thead><tr><th style="text-align:left">Peserta</th><th>Anda</th><th>Juri lain</th><th>Rata²</th><th>Δ</th></tr></thead><tbody>`;
     merged.forEach(m => {
       mh += `<tr class="${(m.rank !== null && m.rank <= 3) ? 'rank3' : ''}">
-        <td class="nm">${m.rank === null ? '–' : m.rank}. ${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
+        <td class="nm">${m.rank === null ? '' : m.rank + '. '}${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
         <td>${fmt(m.a)}${m.doneA < RUBRIK.length ? '<div class="lead">'+m.doneA+'/20</div>' : ''}</td>
         <td>${fmt(m.b)}${m.doneB < RUBRIK.length ? '<div class="lead">'+m.doneB+'/20</div>' : ''}</td>
         <td><b>${m.avg === null ? '–' : fmt(m.avg)}</b></td>
-        <td style="color:${m.selisih >= 10 ? '#b91c1c' : '#6b7280'}">${fmt(m.selisih,1)}</td></tr>`;
+        <td style="color:${m.lengkap && m.selisih >= 10 ? '#b91c1c' : '#6b7280'}">${m.lengkap ? fmt(m.selisih,1) : '–'}</td></tr>`;
     });
     const kurang = merged.filter(m => m.avg === null).length;
     if(kurang) mh += `</tbody></table><div class="flag" style="margin-top:10px">${kurang} peserta belum lengkap dinilai di salah satu juri — rata-rata belum dihitung.</div>`;
@@ -552,7 +552,7 @@ function renderRekap(){
     box.querySelector('#mergeCsv').onclick = () => {
       const t = ['Peringkat','Kode','Nama','Juri ini','Juri lain','Rata-rata','Selisih'].join('\t') + '\n' +
         merged.map(m => [m.rank === null ? '' : m.rank, m.kode, m.nama, fmt(m.a), fmt(m.b),
-                         m.avg === null ? '' : fmt(m.avg), fmt(m.selisih,1)].join('\t')).join('\n');
+                         m.avg === null ? '' : fmt(m.avg), m.lengkap ? fmt(m.selisih,1) : ''].join('\t')).join('\n');
       copy(t, 'Rekap gabungan disalin');
     };
   }

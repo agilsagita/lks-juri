@@ -1,5 +1,5 @@
 // cache halaman penilaian agar tetap bisa dibuka saat jaringan putus
-const CACHE = 'lks-juri-v7';
+const CACHE = 'lks-juri-v8';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
