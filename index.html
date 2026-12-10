@@ -27,11 +27,12 @@
   .top{position:sticky;top:0;z-index:40;background:var(--brand);color:#fff;
        padding:calc(8px + env(safe-area-inset-top)) 12px 0}
   .top .row1{display:flex;align-items:center;gap:8px}
-  .top .ttl{font-weight:700;font-size:15px;line-height:1.15;flex:1}
-  .top .ttl small{display:block;font-weight:400;opacity:.8;font-size:11.5px}
-  .tabs{display:flex;gap:6px;margin-top:9px}
-  .tab{padding:11px 15px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:600;opacity:.7;min-height:44px}
-  .tab.on{background:var(--bg);color:var(--brand);opacity:1}
+  .top .ttl{font-weight:700;font-size:15px;line-height:1.2;flex:1}
+  .top .ttl small{display:block;font-weight:400;opacity:.85;font-size:11.5px;margin-top:2px}
+  .seg3{display:flex;gap:6px;margin-top:10px;padding-bottom:10px}
+  .tab{flex:1;min-height:44px;border-radius:10px;font-size:14px;font-weight:700;
+       background:rgba(255,255,255,.15);color:#fff}
+  .tab.on{background:#fff;color:var(--brand)}
 
   /* ---------- peserta strip ---------- */
   .strip{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;
@@ -59,7 +60,7 @@
 
   .aspek{margin:16px 0 6px;display:flex;align-items:baseline;gap:8px}
   .aspek h2{margin:0;font-size:14px;letter-spacing:.3px;text-transform:uppercase;color:var(--brand)}
-  .aspek .sub{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .aspek .sub{margin-left:auto;font-size:12.5px;color:#4b5563;font-weight:600;font-variant-numeric:tabular-nums}
 
   .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
   .item.scored{border-color:#c8d7e4}
@@ -67,7 +68,7 @@
   .code{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#fff;background:var(--brand2);
         border-radius:6px;padding:3px 6px;margin-top:1px;letter-spacing:.4px}
   .iname{font-weight:600;font-size:14.5px;line-height:1.3;flex:1}
-  .wg{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  .wg{flex:0 0 auto;font-size:12px;color:#4b5563;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
   .detail{margin:6px 0 0;font-size:12.5px;color:#4b5563;display:none;padding-left:2px;border-left:2px solid #e5e9ef;padding-left:8px}
   .item.open .detail{display:block}
   .more{font-size:12px;color:var(--brand);font-weight:600;margin-top:2px;display:inline-block;padding:9px 0;min-height:40px}
@@ -85,12 +86,12 @@
          -moz-appearance:textfield}
   .score::-webkit-outer-spin-button,.score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .score.set{border-color:var(--brand);background:#f4f9fc}
-  .wval{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .chips{display:flex;gap:7px;margin-top:9px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;min-height:46px;padding:0 17px;border-radius:999px;border:1px solid var(--line);
-        background:#fafbfd;font-size:15px;font-weight:700;color:#374151;
-        display:inline-flex;align-items:center;justify-content:center}
+  .wval{margin-left:auto;font-size:13px;color:#4b5563;font-weight:600;font-variant-numeric:tabular-nums}
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+  .chip{min-height:42px;border-radius:10px;border:1px solid var(--line);
+        background:#fafbfd;font-size:14.5px;font-weight:700;color:#374151;
+        display:flex;align-items:center;justify-content:center}
+  .chip.clr{color:#9ca3af;font-weight:600;font-size:13px}
   .chip:active,.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 
   .note{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;min-height:46px;resize:vertical}
@@ -109,10 +110,11 @@
   .nav{width:56px;height:52px;border-radius:12px;background:#eef2f6;color:var(--brand);font-size:20px;font-weight:700;
        display:flex;align-items:center;justify-content:center;flex:0 0 auto}
   .nav[disabled]{opacity:.35}
-  .tot{flex:1;text-align:center;line-height:1.1}
-  .tot .lbl{font-size:11px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
-  .tot .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand)}
-  .tot .v small{font-size:12px;font-weight:600;color:var(--muted)}
+  .tot{flex:1;text-align:center;line-height:1.05}
+  .tot .lbl{font-size:10.5px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:700}
+  .tot .v{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand)}
+  .tot .v small{font-size:13px;font-weight:600;color:var(--muted)}
+  .tot .prog{font-size:11px;color:#4b5563;margin-top:1px}
 
   /* ---------- rekap ---------- */
   .card2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
@@ -134,9 +136,9 @@
   .hidden{display:none!important}
   textarea.io{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;height:120px}
   .h1{font-size:15px;font-weight:800;margin:0 0 8px}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));
+  .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));
          background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;z-index:60;opacity:0;
-         transition:opacity .18s;pointer-events:none;max-width:88vw;text-align:center}
+         transition:opacity .18s;pointer-events:none;max-width:88vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .toast.on{opacity:.95}
 </style>
 </head>
@@ -147,9 +149,11 @@
     <div class="ttl">Penilaian LKS Web Technologies
       <small id="juriLabel">Juri — belum diatur</small>
     </div>
-    <button class="tab on" data-tab="nilai" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Nilai</button>
-    <button class="tab" data-tab="rekap" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Rekap</button>
-    <button class="tab" data-tab="atur" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Atur</button>
+  </div>
+  <div class="seg3">
+    <button class="tab on" data-tab="nilai">Nilai</button>
+    <button class="tab" data-tab="rekap">Rekap</button>
+    <button class="tab" data-tab="atur">Atur</button>
   </div>
 </div>
 
@@ -159,8 +163,9 @@
   <div class="bottom">
     <button class="nav" id="prev" aria-label="Peserta sebelumnya">‹</button>
     <div class="tot">
-      <div class="lbl">Total <span id="progTxt">0/20</span></div>
+      <div class="lbl">Nilai peserta</div>
       <div class="v" id="totalV">0<small id="maxTxt">/100</small></div>
+      <div class="prog">terisi <span id="progTxt">0/20</span></div>
     </div>
     <button class="nav" id="next" aria-label="Peserta berikutnya">›</button>
   </div>
@@ -352,7 +357,8 @@ function renderForm(){
           <span class="wval" data-w="${r.id}"></span>
         </div>
         <div class="chips">
-          ${[50,60,70,75,80,85,90,95,100].map(v=>`<button class="chip${String(val)===String(v)?' on':''}" data-v="${v}">${v}</button>`).join('')}
+          ${[70,75,80,85,90,95,100].map(v=>`<button class="chip${String(val)===String(v)?' on':''}" data-v="${v}">${v}</button>`).join('')}
+          <button class="chip clr" data-clear="1">hapus</button>
         </div>
         <details><summary class="more">kriteria penilaian</summary><div class="detail" style="display:block">${esc(r.ind)}</div></details>`;
       f.appendChild(card);
@@ -376,7 +382,8 @@ function renderForm(){
         const cur = p.skor[r.id] === undefined || p.skor[r.id] === null ? null : Number(p.skor[r.id]);
         set((cur === null ? 80 : cur + Number(b.dataset.d)));
       });
-      card.querySelectorAll('.chip').forEach(b => b.onclick = () => set(Number(b.dataset.v)));
+      card.querySelectorAll('.chip[data-v]').forEach(b => b.onclick = () => set(Number(b.dataset.v)));
+      card.querySelector('.chip[data-clear]').onclick = () => set('');
       paint();
     });
   });
