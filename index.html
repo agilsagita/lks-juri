@@ -523,12 +523,14 @@ function renderRekap(){
   /* ekspor */
   const c4 = el('div','card2');
   c4.innerHTML = `<div class="h1">Ekspor & cadangan</div>
-    <button class="btn pri sm" id="csvBtn">Salin matriks skor (tempel ke Excel)</button>
+    <button class="btn pri sm" id="csvBtn">Salin matriks skor → tempel di Excel</button>
+    <button class="btn gh sm" id="csvDl">Unduh matriks .csv (Excel)</button>
     <button class="btn gh sm" id="jsonBtn">Unduh file juri (.json)</button>
     <button class="btn gh sm" id="waBtn">Salin rekap teks (untuk WA)</button>
     <button class="btn gh sm" id="printBtn">Cetak / simpan PDF rekap</button>`;
   rv.appendChild(c4);
-  c4.querySelector('#csvBtn').onclick = () => copy(csvMatriks(), 'Matriks skor disalin — tempel di Excel');
+  c4.querySelector('#csvBtn').onclick = () => copy(csvMatriks(), 'Matriks skor disalin — tempel di Excel (Ctrl+V)');
+  c4.querySelector('#csvDl').onclick = downloadCSV;
   c4.querySelector('#jsonBtn').onclick = downloadJSON;
   c4.querySelector('#waBtn').onclick = () => copy(rekapText(), 'Rekap teks disalin');
   c4.querySelector('#printBtn').onclick = () => window.print();
@@ -554,14 +556,33 @@ function mergeTwo(){
 /* ============================ EKSPOR ============================ */
 function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+// TSV: tempel langsung ke Excel = rapi per kolom
 function csvMatriks(){
   const head = ['Kode','Nama','Sekolah', ...RUBRIK.map(r=>r.id), 'TOTAL'];
-  const lines = [head.join(',')];
+  const lines = [head.join('\t')];
   S.peserta.forEach(p => {
     const row = [p.kode, p.nama, p.sekolah, ...RUBRIK.map(r => (p.skor[r.id] === undefined || p.skor[r.id] === null) ? '' : p.skor[r.id]), fmt(totalPeserta(p, S.skala))];
-    lines.push(row.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g,'""') + '"' : v).join(','));
+    lines.push(row.map(v => String(v).replace(/[\t\n]/g,' ')).join('\t'));
   });
   return lines.join('\n');
+}
+// CSV (pemisah ; sesuai Excel Indonesia)
+function csvFile(){
+  const head = ['Kode','Nama','Sekolah', ...RUBRIK.map(r=>r.id), 'TOTAL'];
+  const lines = [head.join(';')];
+  S.peserta.forEach(p => {
+    const row = [p.kode, p.nama, p.sekolah, ...RUBRIK.map(r => (p.skor[r.id] === undefined || p.skor[r.id] === null) ? '' : p.skor[r.id]), fmt(totalPeserta(p, S.skala))];
+    lines.push(row.map(v => /[;",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g,'""') + '"' : v).join(';'));
+  });
+  return lines.join('\r\n');
+}
+function downloadCSV(){
+  const blob = new Blob(['\ufeff' + csvFile()], {type:'text/csv;charset=utf-8'});
+  const name = 'matriks-skor-' + (S.juri || 'juri').toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.csv';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('File CSV diunduh: ' + name);
 }
 
 function rekapText(){
@@ -739,6 +760,13 @@ window.addEventListener('beforeunload', () => { try{ localStorage.setItem(LS, JS
 
 renderAll();
 showTab(S.view || 'nilai');
+
+/* offline: simpan halaman agar tetap jalan bila wifi venue putus */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
