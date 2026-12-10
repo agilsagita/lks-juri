@@ -456,7 +456,12 @@ function rankRows(){
     done: terisi(p), catatan: p.catatan
   }));
   const sorted = [...rows].sort((x,y)=> y.total - x.total);
-  sorted.forEach((r, idx) => { r.rank = idx + 1; if(idx>0 && Math.abs(r.total - sorted[idx-1].total) < 0.005) r.rank = sorted[idx-1].rank; });
+  let rk = 0, prev = null;
+  sorted.forEach((r, idx) => {
+    if(r.done === 0){ r.rank = null; return; }          // belum dinilai: tanpa peringkat
+    rk = (prev !== null && Math.abs(r.total - prev) < 0.005) ? rk : idx + 1;
+    r.rank = rk; prev = r.total;
+  });
   return {rows, sorted};
 }
 
@@ -485,8 +490,8 @@ function renderRekap(){
   let html = `<div class="h1">Peringkat sementara</div>
   <table class="rk"><thead><tr><th>#</th><th style="text-align:left">Peserta</th><th>F</th><th>U</th><th>K</th><th>D</th><th>Total</th></tr></thead><tbody>`;
   sorted.forEach(r => {
-    html += `<tr class="${r.rank<=3?'rank3':''}">
-      <td class="medal">${r.rank}</td>
+    html += `<tr class="${(r.rank !== null && r.rank <= 3) ? 'rank3' : ''}">
+      <td class="medal">${r.rank === null ? '–' : r.rank}</td>
       <td class="nm">${esc(r.kode)}<div class="lead">${esc(r.nama)}</div></td>
       <td>${fmt(r.asp.A,1)}</td><td>${fmt(r.asp.B,1)}</td><td>${fmt(r.asp.C,1)}</td><td>${fmt(r.asp.D,1)}</td>
       <td><b>${fmt(r.total)}</b></td></tr>`;
@@ -606,7 +611,8 @@ function rekapText(){
     'Juri: ' + (S.juri || '-'),
     'Tanggal: ' + new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),
     ''];
-  sorted.forEach(r => lines.push(`${r.rank}. ${r.kode} ${r.nama} — ${fmt(r.total)} (F${fmt(r.asp.A,1)} U${fmt(r.asp.B,1)} K${fmt(r.asp.C,1)} D${fmt(r.asp.D,1)})`));
+  sorted.filter(r => r.rank !== null)
+        .forEach(r => lines.push(`${r.rank}. ${r.kode} ${r.nama} — ${fmt(r.total)} (F${fmt(r.asp.A,1)} U${fmt(r.asp.B,1)} K${fmt(r.asp.C,1)} D${fmt(r.asp.D,1)})`));
   return lines.join('\n');
 }
 
