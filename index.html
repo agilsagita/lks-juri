@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b4a6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Penilaian Juri — LKS Web Technologies</title>
+<style>
+  :root{
+    --bg:#eef1f5; --card:#fff; --line:#dde3ea; --ink:#111827; --muted:#6b7280;
+    --brand:#0b4a6f; --brand2:#0f766e; --warn:#b45309; --ok:#15803d; --bad:#b91c1c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+    overscroll-behavior-y:contain;
+  }
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,textarea,select{font:inherit;color:inherit}
+
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:40;background:var(--brand);color:#fff;
+       padding:calc(8px + env(safe-area-inset-top)) 12px 0}
+  .top .row1{display:flex;align-items:center;gap:8px}
+  .top .ttl{font-weight:700;font-size:15px;line-height:1.15;flex:1}
+  .top .ttl small{display:block;font-weight:400;opacity:.8;font-size:11.5px}
+  .tabs{display:flex;gap:4px;margin-top:8px}
+  .tab{padding:9px 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:600;opacity:.7}
+  .tab.on{background:var(--bg);color:var(--brand);opacity:1}
+
+  /* ---------- peserta strip ---------- */
+  .strip{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;
+         border-bottom:1px solid var(--line);scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .pchip{flex:0 0 auto;min-width:74px;border:1.5px solid var(--line);border-radius:12px;
+         padding:7px 9px;text-align:center;background:#fafbfd}
+  .pchip b{display:block;font-size:13px;letter-spacing:.2px}
+  .pchip span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .pchip.on{border-color:var(--brand);background:#e8f1f7;box-shadow:0 0 0 2px #cfe3ef inset}
+  .pchip.done{border-color:#b6e0c3;background:#f1faf3}
+  .pchip.on.done{border-color:var(--brand);background:#e8f1f7}
+
+  /* ---------- form ---------- */
+  main{padding:12px 12px 8px;max-width:760px;margin:0 auto}
+  .phead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .phead .kode{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.5px}
+  .phead input.nama{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-weight:600;font-size:16px}
+  .phead .meta{display:flex;gap:8px;margin-top:8px}
+  .phead .meta input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px}
+  .phead .meta input::placeholder{color:#9aa3af}
+
+  .aspek{margin:16px 0 6px;display:flex;align-items:baseline;gap:8px}
+  .aspek h2{margin:0;font-size:14px;letter-spacing:.3px;text-transform:uppercase;color:var(--brand)}
+  .aspek .sub{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
+  .item.scored{border-color:#c8d7e4}
+  .ihead{display:flex;gap:8px;align-items:flex-start}
+  .code{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#fff;background:var(--brand2);
+        border-radius:6px;padding:3px 6px;margin-top:1px;letter-spacing:.4px}
+  .iname{font-weight:600;font-size:14.5px;line-height:1.3;flex:1}
+  .wg{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  .detail{margin:6px 0 0;font-size:12.5px;color:#4b5563;display:none;padding-left:2px;border-left:2px solid #e5e9ef;padding-left:8px}
+  .item.open .detail{display:block}
+  .more{font-size:11.5px;color:var(--brand);font-weight:600;margin-top:4px;display:inline-block}
+
+  .ctrl{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .step{width:46px;height:46px;border-radius:12px;background:#eef2f6;font-size:22px;font-weight:600;
+        display:flex;align-items:center;justify-content:center;color:var(--brand);flex:0 0 auto}
+  .step:active{background:#dde6ee}
+  .score{width:82px;height:46px;text-align:center;font-size:21px;font-weight:700;
+         border:1.5px solid var(--line);border-radius:12px;background:#fff;font-variant-numeric:tabular-nums;
+         -moz-appearance:textfield}
+  .score::-webkit-outer-spin-button,.score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .score.set{border-color:var(--brand);background:#f4f9fc}
+  .wval{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+        background:#fafbfd;font-size:13.5px;font-weight:600;color:#374151}
+  .chip:active,.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  .note{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;min-height:46px;resize:vertical}
+
+  .hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+  .btn{display:block;width:100%;padding:13px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;margin-bottom:9px}
+  .btn.pri{background:var(--brand);color:#fff}
+  .btn.gh{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.dg{background:#fff;border:1px solid #f0c9c9;color:var(--bad)}
+  .btn.sm{padding:10px;font-size:13.5px;font-weight:600}
+
+  /* ---------- bottom bar ---------- */
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);
+          padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;
+          box-shadow:0 -6px 18px rgba(17,24,39,.06)}
+  .nav{width:56px;height:52px;border-radius:12px;background:#eef2f6;color:var(--brand);font-size:20px;font-weight:700;
+       display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .nav[disabled]{opacity:.35}
+  .tot{flex:1;text-align:center;line-height:1.1}
+  .tot .lbl{font-size:11px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+  .tot .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand)}
+  .tot .v small{font-size:12px;font-weight:600;color:var(--muted)}
+
+  /* ---------- rekap ---------- */
+  .card2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  table.rk{width:100%;border-collapse:collapse;font-size:13px}
+  table.rk th,table.rk td{padding:7px 5px;border-bottom:1px solid #eef1f5;text-align:right;font-variant-numeric:tabular-nums}
+  table.rk th:first-child,table.rk td:first-child{text-align:left}
+  table.rk thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700}
+  table.rk td.nm{font-weight:600}
+  table.rk tr.top td{background:#f1f8f4}
+  .medal{font-weight:800;color:var(--brand)}
+  .lead{font-size:12.5px;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;border-bottom:1px dashed #eef1f5}
+  .seg{display:flex;gap:6px;margin:6px 0 12px}
+  .seg button{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .flag{background:#fff7ed;border:1px solid #fed7aa;color:#8a4b0b;border-radius:12px;padding:10px 11px;font-size:12.5px;margin-bottom:12px}
+  .ok-flag{background:#f0f9f3;border:1px solid #c8e6d3;color:#14532d}
+  .hidden{display:none!important}
+  textarea.io{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;height:120px}
+  .h1{font-size:15px;font-weight:800;margin:0 0 8px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));
+         background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;z-index:60;opacity:0;
+         transition:opacity .18s;pointer-events:none;max-width:88vw;text-align:center}
+  .toast.on{opacity:.95}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="row1">
+    <div class="ttl">Penilaian LKS Web Technologies
+      <small id="juriLabel">Juri — belum diatur</small>
+    </div>
+    <button class="tab on" data-tab="nilai" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Nilai</button>
+    <button class="tab" data-tab="rekap" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Rekap</button>
+    <button class="tab" data-tab="atur" style="padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.16);opacity:1">Atur</button>
+  </div>
+</div>
+
+<div id="view-nilai">
+  <div class="strip" id="strip"></div>
+  <main id="form"></main>
+  <div class="bottom">
+    <button class="nav" id="prev" aria-label="Peserta sebelumnya">‹</button>
+    <div class="tot">
+      <div class="lbl">Total <span id="progTxt">0/20</span></div>
+      <div class="v" id="totalV">0<small id="maxTxt">/100</small></div>
+    </div>
+    <button class="nav" id="next" aria-label="Peserta berikutnya">›</button>
+  </div>
+</div>
+
+<div id="view-rekap" class="hidden"><main id="rekap"></main></div>
+<div id="view-atur" class="hidden"><main id="atur"></main></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================ DATA RUBRIK ============================ */
+const ASPEK = [
+  {key:'A', label:'A. Fungsionalitas Aplikasi', max:40},
+  {key:'B', label:'B. Antarmuka & UI/UX',       max:30},
+  {key:'C', label:'C. Kualitas & Struktur Kode', max:10},
+  {key:'D', label:'D. Perancangan & Database',   max:10}
+];
+
+const RUBRIK = [
+ {id:'F-01',a:'A',w:0.06,sub:'CRUD Master Data Alat Outdoor',ind:'Aplikasi mampu menampilkan daftar alat (harga/hari dan sisa stok), menambahkan data alat baru, memperbarui (edit) data alat, serta menghapus data alat dengan akurat tanpa error.'},
+ {id:'F-02',a:'A',w:0.05,sub:'Upload & Tampil Foto Alat',ind:'Unggah gambar berjalan lancar saat tambah/edit alat, file tersimpan pada direktori publik/storage Laravel dengan benar, foto tampil utuh di halaman katalog maupun daftar alat.'},
+ {id:'F-03',a:'A',w:0.03,sub:'Validasi Input Master Data',ind:'Sistem memvalidasi input form master alat sehingga price_per_day dan stock tidak dapat bernilai negatif (minimal 0) serta kolom wajib terisi.'},
+ {id:'F-04',a:'A',w:0.05,sub:'Katalog Visual & Pencarian',ind:'Halaman utama menampilkan alat dalam format kartu/grid (foto, nama, harga/hari, sisa stok) dan pencarian berdasarkan nama alat menyaring hasil secara akurat.'},
+ {id:'F-05',a:'A',w:0.06,sub:'Form Sewa & Validasi Stok Real-Time',ind:'Form penyewaan menangkap alat, nama penyewa, nomor HP (opsional), jumlah, dan lama sewa. Sistem menolak transaksi dengan pesan rapi bila jumlah sewa melebihi stok.'},
+ {id:'F-06',a:'A',w:0.04,sub:'Kalkulasi Total Biaya Sewa',ind:'Sistem menghitung total bayar otomatis: Harga Sewa/Hari × Jumlah Alat × Lama Sewa, baik pada pratinjau maupun saat disimpan ke database.'},
+ {id:'F-07',a:'A',w:0.06,sub:'Siklus Pengurangan & Pengembalian Stok',ind:'Stok berkurang otomatis saat transaksi disimpan (status disewa). Tombol "Selesai / Dikembalikan" mengubah status menjadi kembali, mencatat return_date, dan mengembalikan stok.'},
+ {id:'F-08',a:'A',w:0.03,sub:'Riwayat, Filter & Laporan Omset',ind:'Tabel riwayat menampilkan seluruh penyewaan beserta status, dilengkapi filter status (disewa/kembali) atau tanggal sewa, serta total omset yang akurat mengikuti filter.'},
+ {id:'F-09',a:'A',w:0.02,sub:'Cetak Nota / Bukti Sewa',ind:'Tersedia halaman nota/bukti transaksi dengan detail lengkap (penyewa, item, durasi, tanggal, total biaya) dalam format siap cetak (Print Preview / window.print).'},
+ {id:'U-01',a:'B',w:0.07,sub:'Penerapan Framework Bootstrap 5',ind:'Seluruh antarmuka konsisten memakai komponen dan grid Bootstrap 5 tanpa broken layout pada desktop maupun tablet.'},
+ {id:'U-02',a:'B',w:0.07,sub:'Estetika Katalog & Kartu',ind:'Katalog disajikan dalam grid/kartu rapi dan proporsional, rasio gambar terjaga (tidak gepeng/pecah), harga dan stok mudah dibaca.'},
+ {id:'U-03',a:'B',w:0.06,sub:'Kemudahan Navigasi & Alur',ind:'Struktur menu antar halaman (Katalog, Kelola Alat, Form Sewa, Riwayat & Laporan) intuitif sehingga pengguna menyelesaikan transaksi tanpa kebingungan.'},
+ {id:'U-04',a:'B',w:0.05,sub:'Umpan Balik Sistem & Error',ind:'Ada notifikasi (alert/toast/badge) informatif saat aksi berhasil maupun gagal, mis. stok tidak mencukupi, serta status Disewa/Kembali dibedakan secara visual.'},
+ {id:'U-05',a:'B',w:0.05,sub:'Tata Letak Halaman Cetak',ind:'Halaman nota dirancang bersih dan terstruktur seperti invoice resmi, elemen navigasi disembunyikan saat dicetak (@media print).'},
+ {id:'K-01',a:'C',w:0.04,sub:'Arsitektur MVC Laravel 12',ind:'Pemisahan logika mengikuti pola Laravel 12: Route bersih, Controller terstruktur, Model Eloquent, serta Blade templating (layout/component).'},
+ {id:'K-02',a:'C',w:0.03,sub:'Kerapian & Keamanan Dasar Kode',ind:'Penamaan variabel/fungsi/file konsisten dan mudah dibaca; menerapkan CSRF token, validasi request server-side, dan query/transaksi database yang aman.'},
+ {id:'K-03',a:'C',w:0.03,sub:'Stabilitas (Zero Runtime Error)',ind:'Aplikasi berjalan mulus di localhost selama pengujian tanpa HTTP 500, exception, atau undefined variable/route.'},
+ {id:'D-01',a:'D',w:0.06,sub:'Skema Tabel & Tipe Data',ind:'Database MySQL memuat tabel items (id, name, price_per_day, stock, image) dan rentals (id, item_id, customer_name, customer_phone, quantity, duration_days, total_price, status, rental_date, return_date) dengan tipe data dan atribut sesuai spesifikasi.'},
+ {id:'D-02',a:'D',w:0.08,sub:'Relasi Tabel & Integritas Referensial',ind:'Foreign key rentals.item_id → items.id benar di level database maupun relasi Eloquent (belongsTo/hasMany).'},
+ {id:'D-03',a:'D',w:0.06,sub:'Migration & File Ekspor (.sql)',ind:'Tabel dibangun lewat Laravel Migration yang bisa dijalankan ulang dengan bersih, dan peserta menyertakan ekspor struktur + data database (.sql).'}
+];
+
+/* ============================ STATE ============================ */
+const LS = 'lks_juri_v1';
+const N_PESERTA = 11;
+
+function blankState(){
+  return {
+    juri: '', skala: 'raw', updated: Date.now(), other: null, view: 'nilai', cur: 0,
+    peserta: Array.from({length: N_PESERTA}, (_, i) => ({
+      kode: 'P-' + String(i + 1).padStart(2, '0'),
+      nama: 'Peserta ' + String(i + 1).padStart(2, '0'),
+      sekolah: '', catatan: '', skor: {}
+    }))
+  };
+}
+let S = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS);
+    if(!raw) return blankState();
+    const p = JSON.parse(raw);
+    const b = blankState();
+    if(!p || !Array.isArray(p.peserta)) return b;
+    // merge agar jumlah peserta selalu 11
+    const merged = b;
+    merged.juri = typeof p.juri === 'string' ? p.juri : '';
+    merged.skala = p.skala === 'norm' ? 'norm' : 'raw';
+    merged.other = p.other || null;
+    merged.cur = Number.isInteger(p.cur) ? Math.min(Math.max(p.cur,0),N_PESERTA-1) : 0;
+    p.peserta.slice(0,N_PESERTA).forEach((q,i)=>{
+      if(!q) return;
+      merged.peserta[i].kode = q.kode || merged.peserta[i].kode;
+      merged.peserta[i].nama = q.nama || merged.peserta[i].nama;
+      merged.peserta[i].sekolah = q.sekolah || '';
+      merged.peserta[i].catatan = q.catatan || '';
+      merged.peserta[i].skor = (q.skor && typeof q.skor === 'object') ? q.skor : {};
+    });
+    return merged;
+  }catch(e){ return blankState(); }
+}
+let saveT = null;
+function save(){
+  S.updated = Date.now();
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
+  }, 120);
+}
+
+/* ============================ HITUNG ============================ */
+const W_SUM = {};                 // total bobot mentah per aspek
+RUBRIK.forEach(r => { W_SUM[r.a] = (W_SUM[r.a] || 0) + r.w; });
+
+// nilai satu indikator (bobot × skor/100)
+function nilaiItem(skor, w){ return (Number(skor) || 0) * w / 100; }
+
+// subtotal aspek.
+// raw  -> Σ bobot × skor/100  (persis rumus Excel yang dikirim)
+// norm -> diskalakan ke bobot resmi aspek (A40/B30/C10/D10)
+function subtotal(p, aspekKey, mode){
+  const items = RUBRIK.filter(r => r.a === aspekKey);
+  const sum = items.reduce((t,r)=> t + nilaiItem(p.skor[r.id], r.w), 0);
+  if(mode === 'norm'){
+    const maxA = (ASPEK.find(a=>a.key===aspekKey)||{}).max || 0;
+    const wsum = W_SUM[aspekKey] || 1;
+    return sum / wsum * maxA;      // aspek diskalakan ke bobot resmi
+  }
+  return sum * 100; // raw: bobot (mis .06) × skor/100 -> skala 0..100
+}
+function totalPeserta(p, mode){
+  return ASPEK.reduce((t,a)=> t + subtotal(p, a.key, mode), 0);
+}
+function maxTotal(mode){
+  return ASPEK.reduce((t,a)=> t + (mode === 'raw' ? W_SUM[a.key]*100 : a.max), 0);
+}
+function terisi(p){ return RUBRIK.filter(r => p.skor[r.id] !== undefined && p.skor[r.id] !== null && p.skor[r.id] !== '').length; }
+function fmt(n, d){ return (Number(n)||0).toFixed(d === undefined ? 2 : d); }
+
+/* ============================ RENDER: NILAI ============================ */
+const $ = s => document.querySelector(s);
+const el = (t, cls, html) => { const e = document.createElement(t); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; return e; };
+
+function renderJuriLabel(){
+  $('#juriLabel').textContent = S.juri ? S.juri : 'Juri — belum diatur (buka menu Atur)';
+}
+
+function renderStrip(){
+  const st = $('#strip'); st.innerHTML = '';
+  S.peserta.forEach((p, i) => {
+    const t = terisi(p);
+    const c = el('button', 'pchip' + (i === S.cur ? ' on' : '') + (t === RUBRIK.length ? ' done' : ''));
+    c.innerHTML = `<b>${p.kode}</b><span>${t}/${RUBRIK.length}</span>`;
+    c.onclick = () => { S.cur = i; save(); renderAll(); window.scrollTo({top:0}); };
+    st.appendChild(c);
+  });
+  const on = st.querySelector('.pchip.on');
+  if(on) on.scrollIntoView({block:'nearest', inline:'center'});
+}
+
+function renderForm(){
+  const p = S.peserta[S.cur];
+  const f = $('#form'); f.innerHTML = '';
+
+  /* header peserta */
+  const head = el('div','phead');
+  head.innerHTML = `<div style="display:flex;align-items:center;gap:8px">
+      <div class="kode" style="flex:1">PESERTA ${S.cur+1} DARI ${N_PESERTA} · ${p.kode}</div>
+      <button class="more" id="gotoNext" style="margin:0">peserta ›</button>
+    </div>
+    <div style="margin-top:7px"><input class="nama" id="nm" placeholder="Nama peserta" value="${esc(p.nama)}"></div>
+    <div class="meta"><input id="sk" placeholder="Asal sekolah (opsional)" value="${esc(p.sekolah)}"></div>`;
+  f.appendChild(head);
+  head.querySelector('#nm').oninput = e => { p.nama = e.target.value; renderStrip(); save(); };
+  head.querySelector('#sk').oninput = e => { p.sekolah = e.target.value; save(); };
+  head.querySelector('#gotoNext').onclick = () => nextPeserta();
+
+  /* aspek + item */
+  ASPEK.forEach(a => {
+    const items = RUBRIK.filter(r => r.a === a.key);
+    const h = el('div','aspek');
+    h.innerHTML = `<h2>${a.label}</h2><div class="sub" id="sub-${a.key}"></div>`;
+    f.appendChild(h);
+
+    items.forEach(r => {
+      const val = p.skor[r.id];
+      const has = val !== undefined && val !== null && val !== '';
+      const card = el('div','item' + (has ? ' scored' : '') + '');
+      card.dataset.id = r.id;
+      card.innerHTML = `
+        <div class="ihead"><span class="code">${r.id}</span>
+          <div class="iname">${r.sub}</div>
+          <span class="wg">${(r.w*100).toFixed(0)}%</span></div>
+        <div class="ctrl">
+          <button class="step" data-d="-5">−</button>
+          <input class="score${has?' set':''}" type="number" inputmode="numeric" min="0" max="100"
+                 step="1" value="${has ? val : ''}" placeholder="—" data-id="${r.id}">
+          <button class="step" data-d="5">+</button>
+          <span class="wval" data-w="${r.id}"></span>
+        </div>
+        <div class="chips">
+          ${[50,60,70,75,80,85,90,95,100].map(v=>`<button class="chip${String(val)===String(v)?' on':''}" data-v="${v}">${v}</button>`).join('')}
+        </div>
+        <details><summary class="more">kriteria penilaian</summary><div class="detail" style="display:block">${esc(r.ind)}</div></details>`;
+      f.appendChild(card);
+
+      const inp = card.querySelector('.score');
+      const paint = () => {
+        card.classList.toggle('scored', p.skor[r.id] !== undefined && p.skor[r.id] !== null && p.skor[r.id] !== '');
+        card.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', String(p.skor[r.id]) === c.dataset.v));
+        card.querySelector('[data-w]').textContent = p.skor[r.id] !== undefined && p.skor[r.id] !== null && p.skor[r.id] !== ''
+          ? '+' + fmt(nilaiItem(p.skor[r.id], r.w) * 100, 2) : '';
+        inp.classList.toggle('set', p.skor[r.id] !== undefined && p.skor[r.id] !== null && p.skor[r.id] !== '');
+      };
+      const set = v => {
+        if(v === '' || v === null || isNaN(v)){ delete p.skor[r.id]; inp.value=''; }
+        else { const n = Math.max(0, Math.min(100, Math.round(Number(v)))); p.skor[r.id] = n; inp.value = n; }
+        save(); paint(); updateTotals(); renderStrip();
+      };
+      inp.oninput = e => { const raw = e.target.value; if(raw === ''){ set(''); return; } set(raw); };
+      inp.onblur = e => { if(e.target.value !== '') { const n = Math.max(0,Math.min(100,Math.round(Number(e.target.value)||0))); e.target.value = n; } };
+      card.querySelectorAll('.step').forEach(b => b.onclick = () => {
+        const cur = p.skor[r.id] === undefined || p.skor[r.id] === null ? null : Number(p.skor[r.id]);
+        set((cur === null ? 80 : cur + Number(b.dataset.d)));
+      });
+      card.querySelectorAll('.chip').forEach(b => b.onclick = () => set(Number(b.dataset.v)));
+      paint();
+    });
+  });
+
+  /* catatan */
+  const nt = el('div','card2');
+  nt.innerHTML = `<div class="h1">Catatan juri (opsional)</div>
+    <textarea class="note" id="noteP" placeholder="Mis. nota tidak bisa dicetak, stok tidak kembali...">${esc(p.catatan)}</textarea>`;
+  f.appendChild(nt);
+  nt.querySelector('#noteP').oninput = e => { p.catatan = e.target.value; save(); };
+
+  const nav = el('div', 'card2');
+  nav.innerHTML = `<button class="btn gh sm" id="baseBtn">Isi cepat semua indikator yang masih kosong</button>
+                   <div class="hint" style="margin:0">Skor 86–100 Sangat Baik · 71–85 Baik · 51–70 Cukup · 0–50 Kurang</div>`;
+  f.appendChild(nav);
+  nav.querySelector('#baseBtn').onclick = () => {
+    const empty = RUBRIK.filter(r => p.skor[r.id] === undefined || p.skor[r.id] === null || p.skor[r.id] === '');
+    if(!empty.length){ toast('Semua indikator sudah terisi'); return; }
+    const v = prompt('Beri skor awal untuk ' + empty.length + ' indikator kosong (0–100):', '80');
+    if(v === null) return;
+    const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    empty.forEach(r => p.skor[r.id] = n);
+    save(); renderAll(); toast(empty.length + ' indikator diisi ' + n);
+  };
+
+  updateTotals();
+}
+
+function nextPeserta(){
+  if(S.cur < N_PESERTA - 1){ S.cur++; save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else toast('Ini peserta terakhir');
+}
+function prevPeserta(){
+  if(S.cur > 0){ S.cur--; save(); renderAll(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function updateTotals(){
+  const p = S.peserta[S.cur];
+  $('#totalV').innerHTML = fmt(totalPeserta(p, S.skala)) + '<small id="maxTxt">/' + (S.skala==='raw' ? fmt(maxTotal('raw'),0) : fmt(maxTotal('norm'),0)) + '</small>';
+  $('#progTxt').textContent = terisi(p) + '/' + RUBRIK.length;
+  ASPEK.forEach(a => {
+    const s = document.getElementById('sub-' + a.key);
+    if(s) s.textContent = fmt(subtotal(p, a.key, S.skala), 2) + ' / ' + (S.skala==='raw' ? fmt(W_SUM[a.key]*100,0) : a.max);
+  });
+  $('#prev').disabled = S.cur === 0;
+  $('#next').disabled = S.cur === N_PESERTA - 1;
+}
+
+/* ============================ RENDER: REKAP ============================ */
+function rankRows(){
+  const rows = S.peserta.map((p, i) => ({
+    i, kode: p.kode, nama: p.nama, sekolah: p.sekolah,
+    total: totalPeserta(p, S.skala),
+    asp: ASPEK.reduce((o,a)=>{ o[a.key] = subtotal(p, a.key, S.skala); return o; }, {}),
+    done: terisi(p), catatan: p.catatan
+  }));
+  const sorted = [...rows].sort((x,y)=> y.total - x.total);
+  sorted.forEach((r, idx) => { r.rank = idx + 1; if(idx>0 && Math.abs(r.total - sorted[idx-1].total) < 0.005) r.rank = sorted[idx-1].rank; });
+  return {rows, sorted};
+}
+
+function renderRekap(){
+  const {rows, sorted} = rankRows();
+  const max = S.skala === 'raw' ? maxTotal('raw') : maxTotal('norm');
+  const isi = rows.filter(r => r.done > 0).length;
+  const rv = $('#rekap'); rv.innerHTML = '';
+
+  const c1 = el('div','card2');
+  c1.innerHTML = `<div class="h1">Rekap — ${esc(S.juri || 'Juri (belum diatur)')}</div>
+    <div class="kv"><span>Peserta dinilai</span><b>${isi} / ${N_PESERTA}</b></div>
+    <div class="kv"><span>Total indikator terisi</span><b>${rows.reduce((t,r)=>t+r.done,0)} / ${N_PESERTA*RUBRIK.length}</b></div>
+    <div class="kv"><span>Skala</span><b>${S.skala==='raw' ? 'Excel apa adanya (maks '+fmt(max,0)+')' : 'Normal 40/30/10/10 (maks 90)'}</b></div>
+    <div class="kv"><span>Rata-rata nilai</span><b>${fmt(sorted.reduce((t,r)=>t+r.total,0)/Math.max(isi,1))}</b></div>`;
+  rv.appendChild(c1);
+
+  const inc = rows.filter(r => r.done !== RUBRIK.length);
+  if(inc.length){
+    const f = el('div','flag');
+    f.innerHTML = `<b>${inc.length} peserta belum lengkap</b><br>${inc.map(r=>r.kode+' ('+r.done+'/20)').join(' · ')}`;
+    rv.appendChild(f);
+  }
+
+  const c2 = el('div','card2');
+  let html = `<div class="h1">Peringkat sementara</div>
+  <table class="rk"><thead><tr><th>#</th><th style="text-align:left">Peserta</th><th>F</th><th>U</th><th>K</th><th>D</th><th>Total</th></tr></thead><tbody>`;
+  sorted.forEach(r => {
+    html += `<tr class="${r.rank<=3?'top':''}">
+      <td class="medal">${r.rank}</td>
+      <td class="nm">${esc(r.kode)}<div class="lead">${esc(r.nama)}</div></td>
+      <td>${fmt(r.asp.A,1)}</td><td>${fmt(r.asp.B,1)}</td><td>${fmt(r.asp.C,1)}</td><td>${fmt(r.asp.D,1)}</td>
+      <td><b>${fmt(r.total)}</b></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  c2.innerHTML = html;
+  rv.appendChild(c2);
+
+  /* merger dua juri */
+  const c3 = el('div','card2');
+  c3.innerHTML = `<div class="h1">Gabung 2 juri</div>
+    <div class="hint" style="margin-top:0">Kirim file JSON juri lain ke HP ini, lalu impor. Rekap final = rata-rata dua juri.</div>
+    <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+    <button class="btn gh sm" id="impBtn">Impor file juri lain (.json)</button>
+    <button class="btn gh sm" id="pasteBtn">Tempel data juri lain (teks)</button>
+    <div id="otherBox"></div>`;
+  rv.appendChild(c3);
+
+  const inp = c3.querySelector('#fileIn');
+  c3.querySelector('#impBtn').onclick = () => inp.click();
+  inp.onchange = () => {
+    const f = inp.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try{ loadOther(JSON.parse(rd.result)); }catch(e){ toast('File tidak valid'); } };
+    rd.readAsText(f);
+  };
+  c3.querySelector('#pasteBtn').onclick = () => {
+    const t = prompt('Tempel isi file JSON juri lain:');
+    if(!t) return;
+    try{ loadOther(JSON.parse(t)); }catch(e){ toast('Teks tidak valid'); }
+  };
+
+  if(S.other){
+    const box = c3.querySelector('#otherBox');
+    const merged = mergeTwo();
+    let mh = `<div class="flag ok-flag"><b>Juri kedua: ${esc(S.other.juri || 'Juri 2')}</b> · ${merged.length} peserta</div>
+    <table class="rk"><thead><tr><th style="text-align:left">Peserta</th><th>Juri 1</th><th>${esc((S.other.juri||'Juri 2').slice(0,9))}</th><th>Rata²</th><th>Δ</th></tr></thead><tbody>`;
+    merged.forEach(m => {
+      mh += `<tr><td class="nm">${esc(m.kode)}<div class="lead">${esc(m.nama)}</div></td>
+        <td>${fmt(m.a)}</td><td>${fmt(m.b)}</td><td><b>${fmt(m.avg)}</b></td>
+        <td style="color:${Math.abs(m.a-m.b)>=10?'#b91c1c':'#6b7280'}">${fmt(m.a-m.b,1)}</td></tr>`;
+    });
+    mh += `</tbody></table><button class="btn dg sm" id="clrOther" style="margin-top:10px">Hapus data juri kedua</button>`;
+    box.innerHTML = mh;
+    box.querySelector('#clrOther').onclick = () => { S.other = null; save(); renderRekap(); };
+  }
+
+  /* ekspor */
+  const c4 = el('div','card2');
+  c4.innerHTML = `<div class="h1">Ekspor & cadangan</div>
+    <button class="btn pri sm" id="csvBtn">Salin matriks skor (tempel ke Excel)</button>
+    <button class="btn gh sm" id="jsonBtn">Unduh file juri (.json)</button>
+    <button class="btn gh sm" id="waBtn">Salin rekap teks (untuk WA)</button>
+    <button class="btn gh sm" id="printBtn">Cetak / simpan PDF rekap</button>`;
+  rv.appendChild(c4);
+  c4.querySelector('#csvBtn').onclick = () => copy(csvMatriks(), 'Matriks skor disalin — tempel di Excel');
+  c4.querySelector('#jsonBtn').onclick = downloadJSON;
+  c4.querySelector('#waBtn').onclick = () => copy(rekapText(), 'Rekap teks disalin');
+  c4.querySelector('#printBtn').onclick = () => window.print();
+}
+
+function loadOther(obj){
+  if(!obj || !Array.isArray(obj.peserta)) { toast('Struktur data tidak dikenali'); return; }
+  S.other = obj;
+  save(); renderRekap();
+  toast('Data juri kedua dimuat: ' + (obj.juri || 'tanpa nama'));
+}
+
+function mergeTwo(){
+  const o = S.other; if(!o) return [];
+  return S.peserta.map((p, i) => {
+    const q = o.peserta[i] || {skor:{}, nama:p.nama, kode:p.kode};
+    const a = totalPeserta(p, S.skala);
+    const b = totalPeserta({skor:q.skor||{}}, S.skala);
+    return {kode: p.kode, nama: p.nama, a, b, avg: (a+b)/2};
+  }).sort((x,y)=> y.avg - x.avg);
+}
+
+/* ============================ EKSPOR ============================ */
+function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function csvMatriks(){
+  const head = ['Kode','Nama','Sekolah', ...RUBRIK.map(r=>r.id), 'TOTAL'];
+  const lines = [head.join(',')];
+  S.peserta.forEach(p => {
+    const row = [p.kode, p.nama, p.sekolah, ...RUBRIK.map(r => (p.skor[r.id] === undefined || p.skor[r.id] === null) ? '' : p.skor[r.id]), fmt(totalPeserta(p, S.skala))];
+    lines.push(row.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g,'""') + '"' : v).join(','));
+  });
+  return lines.join('\n');
+}
+
+function rekapText(){
+  const {sorted} = rankRows();
+  const lines = ['REKAP PENILAIAN LKS WEB TECHNOLOGIES',
+    'Juri: ' + (S.juri || '-'),
+    'Tanggal: ' + new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),
+    ''];
+  sorted.forEach(r => lines.push(`${r.rank}. ${r.kode} ${r.nama} — ${fmt(r.total)} (F${fmt(r.asp.A,1)} U${fmt(r.asp.B,1)} K${fmt(r.asp.C,1)} D${fmt(r.asp.D,1)})`));
+  return lines.join('\n');
+}
+
+function downloadJSON(){
+  const data = JSON.parse(JSON.stringify(S)); delete data.other; delete data.view;
+  const name = 'juri-' + (S.juri || 'tanpa-nama').toLowerCase().replace(/[^a-z0-9]+/g,'-') + '-' + new Date().toISOString().slice(0,10) + '.json';
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('File diunduh: ' + name);
+}
+
+function copy(txt, msg){
+  const done = () => toast(msg || 'Disalin');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.top='-1000px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ alert(txt); }
+  ta.remove();
+}
+let toastT;
+function toast(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+
+/* ============================ RENDER: ATUR ============================ */
+function renderAtur(){
+  const a = $('#atur'); a.innerHTML = '';
+  const c = el('div','card2');
+  c.innerHTML = `<div class="h1">Identitas juri</div>
+    <div class="hint" style="margin-top:0">Tulis nama Anda, mis. "Juri 2 — Agil". Nama ini ikut di file ekspor.</div>
+    <input id="juriName" class="score" style="width:100%;height:48px;text-align:left;padding:0 12px" value="${esc(S.juri)}" placeholder="Nama juri">`;
+  a.appendChild(c);
+  c.querySelector('#juriName').oninput = e => { S.juri = e.target.value; save(); renderJuriLabel(); };
+
+  const sk = el('div','card2');
+  sk.innerHTML = `<div class="h1">Skala nilai</div>
+   <div class="hint" style="margin-top:0">File Excel panitia memakai bobot D = 20% (bukan 10%), sehingga total maksimal bisa 100, padahal judulnya 90. Pilih yang dipakai bersama juri lain.</div>
+   <div class="seg" id="segSkala">
+     <button data-m="raw" class="${S.skala==='raw'?'on':''}">Ikuti Excel (maks 100)</button>
+     <button data-m="norm" class="${S.skala==='norm'?'on':''}">Normal (maks 90)</button>
+   </div>`;
+  a.appendChild(sk);
+  sk.querySelectorAll('#segSkala button').forEach(b => b.onclick = () => {
+    S.skala = b.dataset.m; save(); renderAtur(); renderAll(); toast('Skala: ' + (S.skala==='raw'?'ikuti Excel':'normal 90'));
+  });
+
+  const d = el('div','card2');
+  d.innerHTML = `<div class="h1">Cadangan & pindah HP</div>
+    <div class="hint" style="margin-top:0">Data hanya tersimpan di browser HP ini. Unduh .json tiap selesai menilai beberapa peserta.</div>
+    <button class="btn gh sm" id="dl2">Unduh cadangan (.json)</button>
+    <input type="file" id="up2" accept=".json,application/json" style="display:none">
+    <button class="btn gh sm" id="upb2">Muat cadangan juri ini (.json)</button>
+    <button class="btn gh sm" id="txt2">Tempel teks .json</button>`;
+  a.appendChild(d);
+  d.querySelector('#dl2').onclick = downloadJSON;
+  const up = d.querySelector('#up2');
+  d.querySelector('#upb2').onclick = () => up.click();
+  up.onchange = () => {
+    const f = up.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const o = JSON.parse(rd.result);
+        if(!o.peserta) throw 0;
+        const keepOther = S.other;
+        S = Object.assign(blankState(), o); S.other = keepOther;
+        save(); renderAll(); toast('Cadangan dimuat');
+      }catch(e){ toast('File tidak valid'); }
+    };
+    rd.readAsText(f);
+  };
+  d.querySelector('#txt2').onclick = () => {
+    const t = prompt('Tempel isi .json di sini:'); if(!t) return;
+    try{
+      const o = JSON.parse(t); if(!o.peserta) throw 0;
+      S = Object.assign(blankState(), o); save(); renderAll(); toast('Data dimuat');
+    }catch(e){ toast('Teks tidak valid'); }
+  };
+
+  const z = el('div','card2');
+  z.innerHTML = `<div class="h1">Reset</div>
+    <div class="hint" style="margin-top:0">Menghapus seluruh skor di HP ini. Unduh cadangan dulu.</div>
+    <button class="btn dg sm" id="rst">Hapus semua data</button>`;
+  a.appendChild(z);
+  z.querySelector('#rst').onclick = () => {
+    if(!confirm('Hapus SEMUA skor di HP ini? Tidak bisa dibatalkan.')) return;
+    if(!confirm('Yakin? Ketik OK untuk lanjut.')) return;
+    S = blankState(); save(); renderAll(); toast('Data dihapus');
+  };
+
+  const info = el('div','card2');
+  info.innerHTML = `<div class="h1">Tentang</div>
+    <div class="kv"><span>Rubrik</span><b>20 indikator · 4 aspek</b></div>
+    <div class="kv"><span>Peserta</span><b>${N_PESERTA}</b></div>
+    <div class="kv"><span>Total input</span><b>${N_PESERTA*RUBRIK.length} skor</b></div>
+    <div class="kv"><span>Terakhir diubah</span><b>${new Date(S.updated).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})}</b></div>`;
+  a.appendChild(info);
+}
+
+/* ============================ NAV ============================ */
+function showTab(name){
+  S.view = name; save();
+  ['nilai','rekap','atur'].forEach(v => {
+    document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+  });
+  document.querySelectorAll('.top .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if(name === 'rekap') renderRekap();
+  if(name === 'atur') renderAtur();
+  window.scrollTo({top:0});
+}
+
+function renderAll(){
+  renderJuriLabel(); renderStrip(); renderForm(); updateTotals();
+  if(S.view === 'rekap') renderRekap();
+  if(S.view === 'atur') renderAtur();
+}
+
+document.querySelectorAll('.top .tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$('#prev').onclick = prevPeserta;
+$('#next').onclick = nextPeserta;
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if(e.key === 'ArrowRight') nextPeserta();
+  if(e.key === 'ArrowLeft') prevPeserta();
+});
+window.addEventListener('beforeunload', () => { try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} });
+
+renderAll();
+showTab(S.view || 'nilai');
+</script>
+</body>
+</html>
