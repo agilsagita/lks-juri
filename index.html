@@ -123,7 +123,7 @@
   table.rk th:first-child,table.rk td:first-child{text-align:left}
   table.rk thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700}
   table.rk td.nm{font-weight:700;color:#111827}
-  table.rk tr.top td{background:#f1f8f4}
+  table.rk tr.rank3 td{background:#f1f8f4}
   table.rk td.medal{color:#0b4a6f}
   .medal{font-weight:800;color:var(--brand)}
   .lead{font-size:12px;color:#6b7280;font-weight:400}
@@ -150,7 +150,7 @@
     .card2{border:0;padding:0 0 10px;break-inside:avoid}
     .flag{border:1px solid #ccc}
     table.rk th,table.rk td{border-bottom:1px solid #ddd;padding:5px 4px;font-size:11px}
-    table.rk tr.top td{background:#f2f2f2}
+    table.rk tr.rank3 td{background:#f2f2f2}
     .h1{font-size:13px}
     .btn{display:none}
   }
@@ -485,7 +485,7 @@ function renderRekap(){
   let html = `<div class="h1">Peringkat sementara</div>
   <table class="rk"><thead><tr><th>#</th><th style="text-align:left">Peserta</th><th>F</th><th>U</th><th>K</th><th>D</th><th>Total</th></tr></thead><tbody>`;
   sorted.forEach(r => {
-    html += `<tr class="${r.rank<=3?'top':''}">
+    html += `<tr class="${r.rank<=3?'rank3':''}">
       <td class="medal">${r.rank}</td>
       <td class="nm">${esc(r.kode)}<div class="lead">${esc(r.nama)}</div></td>
       <td>${fmt(r.asp.A,1)}</td><td>${fmt(r.asp.B,1)}</td><td>${fmt(r.asp.C,1)}</td><td>${fmt(r.asp.D,1)}</td>
